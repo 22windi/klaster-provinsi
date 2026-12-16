@@ -110,12 +110,22 @@ else:
             s = t[t["Klaster"] == c]
             ax.scatter(s[core.COL_JK], s[core.COL_LK], s=55, color=PALET[c % len(PALET)],
                        edgecolor="white", linewidth=.8, label=f"Klaster {c} ({len(s)})", zorder=3)
-        # beri label hanya pada provinsi terbesar agar tidak berdesakan
+        # label provinsi terbesar, dengan posisi tersendiri agar tidak bertumpuk
+        pos = {"Jawa Barat": (-8, 9, "right"), "Jawa Tengah": (0, -17, "center"),
+               "Jawa Timur": (8, -12, "left"), "Banten": (8, -12, "left")}
         for _, r in t.nlargest(4, core.COL_JK).iterrows():
+            dx, dy, ha = pos.get(r[core.COL_PROV], (6, 5, "left"))
             ax.annotate(r[core.COL_PROV], (r[core.COL_JK], r[core.COL_LK]), fontsize=7.5,
-                        xytext=(5, 4), textcoords="offset points", color=NAVY)
+                        xytext=(dx, dy), textcoords="offset points", ha=ha, color=NAVY)
         ax.set_xscale("symlog", linthresh=1000)
         ax.set_yscale("symlog", linthresh=1000)
+        ax.set_xlim(left=0)
+        ax.set_ylim(bottom=0)
+        ax.minorticks_off()
+        ticks = [0, 1000, 10000, 100000]
+        names = ["0", "1.000", "10.000", "100.000"]
+        ax.set_xticks(ticks, names)
+        ax.set_yticks(ticks, names)
         ax.set_xlabel("Jumlah pencari kerja")
         ax.set_ylabel("Jumlah lowongan kerja")
         ax.grid(alpha=.25, zorder=0)
